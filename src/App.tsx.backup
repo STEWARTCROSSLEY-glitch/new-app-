@@ -1,0 +1,381 @@
+import { useState } from 'react';
+import { Shield, User, MapPin, Phone, AlertCircle, Settings as SettingsIcon } from 'lucide-react';
+
+function App() {
+  const [view, setView] = useState<'welcome' | 'parent' | 'child'>('welcome');
+  const [tapCount, setTapCount] = useState(0);
+  const [lastTapTime, setLastTapTime] = useState(0);
+  const [showSuccess, setShowSuccess] = useState(false);
+
+  const handleSOSTap = () => {
+    const now = Date.now();
+
+    if (now - lastTapTime > 3000) {
+      setTapCount(1);
+    } else {
+      setTapCount(prev => prev + 1);
+    }
+
+    setLastTapTime(now);
+
+    if ((now - lastTapTime < 3000 ? tapCount + 1 : 1) >= 6) {
+      setShowSuccess(true);
+      setTapCount(0);
+      setTimeout(() => setShowSuccess(false), 3000);
+    }
+  };
+
+  if (view === 'welcome') {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-blue-500 via-blue-600 to-blue-700 flex items-center justify-center p-6">
+        <div className="max-w-md w-full">
+          <div className="text-center mb-12">
+            <div className="flex justify-center mb-6">
+              <div className="w-24 h-24 bg-white rounded-full flex items-center justify-center shadow-2xl">
+                <Shield size={48} className="text-blue-600" />
+              </div>
+            </div>
+            <h1 className="text-5xl font-bold text-white mb-4">SafeGuard</h1>
+            <p className="text-xl text-blue-100 mb-2">Family Safety & Protection</p>
+            <p className="text-lg text-blue-200 font-medium">
+              6-Tap Emergency SOS Feature
+            </p>
+          </div>
+
+          <div className="space-y-4">
+            <button
+              onClick={() => {
+                console.log('Switching to parent view');
+                setView('parent');
+              }}
+              className="w-full py-4 bg-white text-blue-600 rounded-xl font-semibold text-lg shadow-xl hover:shadow-2xl hover:bg-blue-50 transition-all duration-300 transform hover:scale-105"
+            >
+              View Parent Dashboard
+            </button>
+
+            <button
+              onClick={() => {
+                console.log('Switching to child view');
+                setView('child');
+              }}
+              className="w-full py-4 bg-transparent text-white border-2 border-white rounded-xl font-semibold text-lg hover:bg-white hover:text-blue-600 transition-all duration-300"
+            >
+              View Child App
+            </button>
+          </div>
+
+          <div className="mt-12 text-center">
+            <p className="text-blue-100 text-sm">
+              Click any button above to explore the app
+            </p>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (view === 'child') {
+    const progress = (tapCount / 6) * 100;
+
+    return (
+      <div className="min-h-screen bg-gray-100 flex flex-col relative">
+        <div className="absolute top-4 left-4 z-50">
+          <button
+            onClick={() => setView('welcome')}
+            className="px-4 py-2 bg-white rounded-lg shadow-lg hover:shadow-xl transition-shadow flex items-center gap-2"
+          >
+            <Shield size={20} className="text-blue-600" />
+            <span className="text-sm font-semibold text-gray-700">Back to Home</span>
+          </button>
+        </div>
+
+        <div className="absolute top-4 right-4 z-50">
+          <button
+            onClick={() => alert('Parent login modal would appear here')}
+            className="flex items-center gap-2 px-4 py-2 bg-white rounded-lg shadow-lg hover:shadow-xl transition-shadow"
+          >
+            <User size={20} className="text-gray-700" />
+            <span className="text-sm font-semibold text-gray-700">Parent Login</span>
+          </button>
+        </div>
+
+        <div className="flex-1 relative bg-gradient-to-br from-blue-50 to-purple-50 flex items-center justify-center">
+          <div className="text-center p-8">
+            <div className="mb-8">
+              <div className="w-32 h-32 bg-purple-500 rounded-full mx-auto flex items-center justify-center shadow-2xl animate-pulse">
+                <MapPin size={64} className="text-white" />
+              </div>
+              <p className="text-2xl font-bold text-gray-800 mt-4">You Are Here</p>
+              <p className="text-gray-600">Child Location</p>
+            </div>
+
+            <div className="space-y-4 max-w-md mx-auto">
+              <div className="bg-white rounded-xl p-4 shadow-lg flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <div className="w-12 h-12 rounded-full flex items-center justify-center bg-pink-500">
+                    <MapPin size={24} className="text-white" />
+                  </div>
+                  <div className="text-left">
+                    <p className="font-semibold text-gray-800">Mom</p>
+                    <p className="text-sm text-gray-600">0.5 miles away</p>
+                  </div>
+                </div>
+                <button
+                  onClick={() => alert('Calling Mom...')}
+                  className="p-2 bg-green-500 rounded-lg hover:bg-green-600 transition-colors"
+                >
+                  <Phone size={20} className="text-white" />
+                </button>
+              </div>
+
+              <div className="bg-white rounded-xl p-4 shadow-lg flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <div className="w-12 h-12 rounded-full flex items-center justify-center bg-blue-500">
+                    <MapPin size={24} className="text-white" />
+                  </div>
+                  <div className="text-left">
+                    <p className="font-semibold text-gray-800">Dad</p>
+                    <p className="text-sm text-gray-600">2.1 miles away</p>
+                  </div>
+                </div>
+                <button
+                  onClick={() => alert('Calling Dad...')}
+                  className="p-2 bg-green-500 rounded-lg hover:bg-green-600 transition-colors"
+                >
+                  <Phone size={20} className="text-white" />
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="absolute bottom-8 left-1/2 transform -translate-x-1/2 z-50">
+          <div className="flex flex-col items-center">
+            <div className="relative mb-4">
+              <svg className="w-64 h-64 -rotate-90" viewBox="0 0 200 200">
+                <circle
+                  cx="100"
+                  cy="100"
+                  r="90"
+                  fill="none"
+                  stroke="#e5e7eb"
+                  strokeWidth="8"
+                />
+                <circle
+                  cx="100"
+                  cy="100"
+                  r="90"
+                  fill="none"
+                  stroke={tapCount >= 4 ? "#ef4444" : "#3b82f6"}
+                  strokeWidth="8"
+                  strokeDasharray={`${2 * Math.PI * 90}`}
+                  strokeDashoffset={`${2 * Math.PI * 90 * (1 - progress / 100)}`}
+                  className="transition-all duration-300"
+                  strokeLinecap="round"
+                />
+              </svg>
+
+              <button
+                onClick={handleSOSTap}
+                className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-44 h-44 rounded-full bg-gradient-to-br from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 active:scale-95 shadow-2xl flex flex-col items-center justify-center text-white font-bold transition-all duration-150 border-4 border-white"
+              >
+                <span className="text-5xl mb-1">SOS</span>
+                <span className="text-xl">{tapCount}/6</span>
+              </button>
+            </div>
+
+            <p className="text-gray-600 text-sm text-center max-w-xs">
+              Tap 6 times quickly for emergency help
+            </p>
+          </div>
+        </div>
+
+        {showSuccess && (
+          <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-[100]">
+            <div className="bg-white rounded-3xl p-8 max-w-sm mx-4 text-center shadow-2xl">
+              <div className="mb-4 flex justify-center">
+                <div className="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center">
+                  <AlertCircle size={48} className="text-green-600" />
+                </div>
+              </div>
+              <h2 className="text-2xl font-bold text-gray-900 mb-2">Help Alert Sent!</h2>
+              <p className="text-gray-600 text-lg mb-2">
+                Your parents are being notified now
+              </p>
+              <div className="bg-blue-50 rounded-lg p-3">
+                <p className="text-sm text-blue-900 font-medium">
+                  Location sharing started
+                </p>
+                <p className="text-sm text-blue-700">
+                  They can see exactly where you are
+                </p>
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-gray-50">
+      <div className="bg-gradient-to-r from-blue-600 to-blue-700 text-white shadow-xl">
+        <div className="max-w-7xl mx-auto px-4 py-4">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 bg-white rounded-full flex items-center justify-center">
+                <Shield className="text-blue-600" size={24} />
+              </div>
+              <div>
+                <h1 className="text-2xl font-bold">SafeGuard</h1>
+                <p className="text-blue-100 text-sm">Family Safety Dashboard</p>
+              </div>
+            </div>
+            <button
+              onClick={() => setView('welcome')}
+              className="px-4 py-2 bg-white bg-opacity-20 rounded-lg hover:bg-opacity-30 transition-colors"
+            >
+              Back to Home
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div className="max-w-7xl mx-auto px-4 py-8">
+        <div className="grid lg:grid-cols-3 gap-6 mb-8">
+          <div className="bg-white rounded-xl shadow-lg p-6">
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="text-lg font-semibold text-gray-800">Active Devices</h3>
+              <span className="text-3xl font-bold text-blue-600">4/5</span>
+            </div>
+            <p className="text-gray-600 text-sm">1 slot available</p>
+          </div>
+
+          <div className="bg-white rounded-xl shadow-lg p-6">
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="text-lg font-semibold text-gray-800">Total Children</h3>
+              <span className="text-3xl font-bold text-purple-600">2</span>
+            </div>
+            <p className="text-gray-600 text-sm">Monitored and protected</p>
+          </div>
+
+          <div className="bg-white rounded-xl shadow-lg p-6">
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="text-lg font-semibold text-gray-800">Active Alerts</h3>
+              <span className="text-3xl font-bold text-green-600">0</span>
+            </div>
+            <p className="text-gray-600 text-sm">All clear</p>
+          </div>
+        </div>
+
+        <div className="mb-6">
+          <h2 className="text-2xl font-bold text-gray-800 mb-4">Your Children</h2>
+        </div>
+
+        <div className="grid lg:grid-cols-2 gap-6">
+          {[
+            { name: 'Emma', age: 12, device: "Emma's iPhone", battery: 73, protection: 'medium' },
+            { name: 'Jake', age: 9, device: "Jake's iPad", battery: 45, protection: 'high' }
+          ].map((child, idx) => (
+            <div key={idx} className="bg-white rounded-xl shadow-lg p-6 hover:shadow-xl transition-shadow">
+              <div className="flex items-start justify-between mb-4">
+                <div className="flex items-center gap-4">
+                  <div className="w-16 h-16 bg-purple-100 rounded-full flex items-center justify-center">
+                    <span className="text-3xl">{child.name.charAt(0)}</span>
+                  </div>
+                  <div>
+                    <h3 className="text-xl font-bold text-gray-800">{child.name}</h3>
+                    <p className="text-gray-600">Age {child.age}</p>
+                    <div className="flex items-center gap-2 mt-1">
+                      <div className="w-2 h-2 rounded-full bg-green-500"></div>
+                      <span className="text-sm text-gray-600">Online</span>
+                    </div>
+                  </div>
+                </div>
+                <div className="text-right">
+                  <div className={`px-3 py-1 rounded-lg text-sm font-semibold ${
+                    child.protection === 'high' ? 'bg-red-100 text-red-700' : 'bg-yellow-100 text-yellow-700'
+                  }`}>
+                    {child.protection.toUpperCase()} Protection
+                  </div>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-4 mb-4">
+                <div className="bg-gray-50 rounded-lg p-3">
+                  <p className="text-xs text-gray-600 mb-1">Device</p>
+                  <p className="font-semibold text-gray-800">{child.device}</p>
+                </div>
+                <div className="bg-gray-50 rounded-lg p-3">
+                  <p className="text-xs text-gray-600 mb-1">Battery</p>
+                  <p className="font-semibold text-gray-800">{child.battery}%</p>
+                </div>
+              </div>
+
+              <div className="bg-blue-50 rounded-lg p-4 mb-4">
+                <p className="text-sm font-semibold text-gray-700 mb-2">Current Status</p>
+                <div className="flex items-center gap-2 text-green-700">
+                  <Shield size={16} />
+                  <span className="text-sm font-medium">All good - No alerts</span>
+                </div>
+              </div>
+
+              <div className="flex gap-2">
+                <button
+                  onClick={() => alert(`Dashboard for ${child.name}\n\nLocation: Home\nScreen Time: 2h 30m / 4h\nLast Activity: 5 min ago\nStatus: Safe`)}
+                  className="flex-1 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors font-medium"
+                >
+                  View Dashboard
+                </button>
+                <button
+                  onClick={() => alert(`Settings for ${child.name}\n\nScreen Time Limits\nContent Filters\nGeofences\nApp Restrictions\nProtection Level`)}
+                  className="flex-1 py-2 border-2 border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors font-medium"
+                >
+                  Settings
+                </button>
+              </div>
+            </div>
+          ))}
+
+          <div className="bg-gradient-to-br from-blue-50 to-purple-50 rounded-xl shadow-lg p-6 border-2 border-dashed border-blue-300 flex flex-col items-center justify-center text-center hover:shadow-xl transition-shadow">
+            <div className="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mb-4">
+              <Shield className="text-blue-600" size={32} />
+            </div>
+            <h3 className="text-xl font-bold text-gray-800 mb-2">Add Another Device</h3>
+            <p className="text-gray-600 mb-4">1 device slot available</p>
+            <button
+              onClick={() => alert('Pairing Code: 7492\n\nOn the new device:\n1. Open SafeGuard app\n2. Tap "Add Device"\n3. Enter this code\n4. Choose device role\n\nCode expires in 10 minutes')}
+              className="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors font-semibold"
+            >
+              Get Pairing Code
+            </button>
+          </div>
+        </div>
+
+        <div className="mt-8 bg-blue-50 border-2 border-blue-200 rounded-xl p-6">
+          <h3 className="text-lg font-bold text-blue-900 mb-3">How to Use This App:</h3>
+          <ul className="space-y-2 text-blue-800">
+            <li className="flex items-start gap-2">
+              <span className="text-blue-600 font-bold">1.</span>
+              <span>Click "Back to Home" to return to welcome screen</span>
+            </li>
+            <li className="flex items-start gap-2">
+              <span className="text-blue-600 font-bold">2.</span>
+              <span>Choose "View Child App" to see the child interface with SOS button</span>
+            </li>
+            <li className="flex items-start gap-2">
+              <span className="text-blue-600 font-bold">3.</span>
+              <span>Test the SOS by tapping the red button 6 times quickly (within 3 seconds)</span>
+            </li>
+            <li className="flex items-start gap-2">
+              <span className="text-blue-600 font-bold">4.</span>
+              <span>Click any button to see what features would be available</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export default App;
